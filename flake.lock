@@ -79,11 +79,11 @@
     "niluje-configs": {
       "flake": false,
       "locked": {
-        "lastModified": 1794916320,
-        "narHash": "sha256-DoG+gVNxXmBuCHKGJly3wP/8dBvxtdSqqinrtBzkSy4=",
+        "lastModified": 1795877827,
+        "narHash": "sha256-wI+pqenyOXlHhAbvG8jUZEQn4Fg8XjvNhyzG5fFb8Vs=",
         "owner": "NilujePerchut",
         "repo": "configs",
-        "rev": "7be8fc2bb63b0ae6f89f4890d92005124a44778a",
+        "rev": "38ae64f6009b2ff7aafb18c139be3ef732ecd41d",
         "type": "github"
       },
       "original": {

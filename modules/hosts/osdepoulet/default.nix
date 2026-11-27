@@ -32,6 +32,9 @@
         prog
         zsh
         elec
+        hyprland
+        niri
+        noctalia
       ])
       ++ [{
         myConfig.power = {
