@@ -14,7 +14,6 @@
 
     home-manager.users.${user} = {
       xdg.configFile."kitty/kitty.conf".source = "${inputs.niluje-configs}/kitty.conf";
-      programs.kitty.settings.remember_window_size = false;
     };
   });
 }
