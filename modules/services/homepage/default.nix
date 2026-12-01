@@ -57,6 +57,13 @@
                     href = "http://192.168.40.66:4533";
                   };
                 }
+                {
+                  "goPodder" = {
+                    description = "Podcast sync (AntennaPod)";
+                    icon = "mdi-podcast";
+                    href = "http://192.168.40.43:8097";
+                  };
+                }
               ];
             }
             {

@@ -27,6 +27,7 @@
       homepage
       solidcraft
       gridfinity
+      gopodder
     ]) ++ [{
       myConfig.power = {
         enable = true;

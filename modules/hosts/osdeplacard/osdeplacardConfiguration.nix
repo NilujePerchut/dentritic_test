@@ -19,5 +19,10 @@
       port = 8096;
     };
 
+    services.gopodder = {
+      enable = true;
+      port = 8097;
+    };
+
   };
 }
