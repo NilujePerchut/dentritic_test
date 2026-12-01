@@ -24,7 +24,7 @@
             url = "https://github.com/tangency-labs/solidcraft/releases/download/v${cfg.version}/solidcraft-web-${cfg.version}.zip";
             # SHA256 of the release zip (v0.30.1, from the release assets).
             # Update together with `version` (see scripts/update-solidcraft.sh).
-            sha256 = "ba64590abf6b29c4f1aa7c1696885210274333ba29c2f46f2160a40ca89f6eed";
+            sha256 = "1b32b57474ad5e8daff52c4bae56f0624695e75ddf42bf2be449e5a41a112b9e";
           };
           nativeBuildInputs = [ pkgs.unzip ];
           installPhase = ''
@@ -65,7 +65,7 @@
 
           version = lib.mkOption {
             type = lib.types.str;
-            default = "0.42.0"; # solidcraft pin
+            default = "0.53.0"; # solidcraft pin
             description = "SolidCraft release version to serve (must exist as a GitHub release).";
           };
 
