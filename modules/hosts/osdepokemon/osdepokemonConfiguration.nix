@@ -35,8 +35,10 @@
       # Suspend on lid close, auto-hibernate after 45 min (battery drain
       # protection). GNOME "Hibernate" entry appears once CanHibernate=yes.
       services.logind = {
-        lidSwitch = "suspend-then-hibernate";
-        lidSwitchExternalPower = "suspend-then-hibernate";
+        settings.Login = {
+          HandleLidSwitch = "suspend-then-hibernate";
+          HandleLidSwitchExternalPower = "suspend-then-hibernate";
+        };
       };
 
       nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
