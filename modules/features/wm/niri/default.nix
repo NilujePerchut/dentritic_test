@@ -52,7 +52,7 @@
             // Session startup (once per niri session). The default
             // config's own spawn-at-startup lines are commented out
             // upstream, so no conflict here.
-            spawn-at-startup "/run/current-system/sw/bin/noctalia-shell"
+            spawn-at-startup "/run/current-system/sw/bin/noctalia"
             spawn-at-startup "/run/current-system/sw/bin/lxqt-policykit-agent"
             spawn-at-startup "/run/current-system/sw/bin/xwayland-satellite"
 

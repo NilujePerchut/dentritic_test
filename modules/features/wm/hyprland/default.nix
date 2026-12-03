@@ -190,7 +190,7 @@
             binde =, XF86MonBrightnessDown, exec, brightnessctl set 5%-
 
             # Session startup (once per Hyprland session)
-            exec-once = /run/current-system/sw/bin/noctalia-shell
+            exec-once = /run/current-system/sw/bin/noctalia
             exec-once = /run/current-system/sw/bin/hyprpolkitagent
             # Export the session environment to systemd user services
             # and start the session target

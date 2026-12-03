@@ -17,7 +17,7 @@
       };
 
       config = lib.mkIf config.myConfig.noctalia.enable {
-        environment.systemPackages = [ pkgs.noctalia-shell ];
+        environment.systemPackages = [ pkgs.noctalia ];
 
         # Feature dependencies of the shell widgets (Noctalia NixOS
         # docs): battery/power widgets need upower + power-profiles-
