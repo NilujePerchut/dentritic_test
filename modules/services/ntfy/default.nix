@@ -168,7 +168,6 @@
 
         services.ntfy-sh = {
           enable = true;
-          inherit (cfg) user group;
           settings = ntfySettings;
         };
 
@@ -221,6 +220,17 @@
             # (invariant #5). Run as the static user instead.
             ntfy-sh.serviceConfig = {
               DynamicUser = lib.mkForce false;
+              # 26.11: upstream removed the `user`/`group` options that
+              # used to provide the service identity via `inherit (cfg)`.
+              # State it explicitly: the static user remains the identity
+              # (tmpfiles, auth.db ownership, stateBackup chown all
+              # reference it).
+              User = cfg.user;
+              Group = cfg.group;
+              # Upstream StateDirectory (ntfy-sh) points to a path this
+              # facade never used (stateDir = /var/lib/ntfy): neutralize
+              # the ghost directory.
+              StateDirectory = lib.mkForce [];
               ReadWritePaths = ["${cfg.stateDir}"];
             };
           }
