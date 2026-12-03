@@ -218,7 +218,7 @@
 
         services.avahi = lib.mkIf cfg.discover {
           enable = true;
-          publish.enable = true;
+          settings.publish."disable-publishing" = false;
         };
 
         systemd.tmpfiles.rules = lib.flatten (
