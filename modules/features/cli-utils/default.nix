@@ -19,7 +19,7 @@
       htop
       dust
       killall
-      silver-searcher
+      silver-searcher-ng
     ];
   });
 }
