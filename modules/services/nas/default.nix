@@ -8,28 +8,6 @@
     ({pkgs, ...}: {config, lib, ...}: let
       cfg = config.services.nas;
 
-      snapraidSmart = pkgs.snapraid.overrideAttrs (old: {
-        version = "15.0";
-        src = pkgs.fetchFromGitHub {
-          owner = "amadvance";
-          repo = "snapraid";
-          tag = "v15.0";
-          hash = "sha256-ftmmd8cHeggj2PLSqyJvOly/kUBFPXYaqpHwxwE/uDc=";
-        };
-        nativeBuildInputs = (old.nativeBuildInputs or []) ++ [pkgs.autoreconfHook];
-        configureFlags = (old.configureFlags or []) ++ [
-          "--with-smartctl=${pkgs.smartmontools}/bin/smartctl"
-        ];
-      });
-
-      # Real ELF in a clean derivation: snapraidd spawns tasks without a
-      # shell and rejects shebang scripts; smartctl is compiled in as an
-      # absolute path (--with-smartctl above), so the wrapper's PATH tweak
-      # is redundant here.
-      snapraidElf = pkgs.runCommand "snapraid-elf" {} ''
-        install -Dm555 ${snapraidSmart}/bin/.snapraid-wrapped $out/bin/snapraid
-      '';
-
       snapraidd = pkgs.stdenv.mkDerivation {
         pname = "snapraidd";
         version = "2.1";
@@ -39,13 +17,7 @@
         };
         buildInputs = [pkgs.zip];
         configureFlags = [
-          # snapraidd's task spawner refuses shell-script binaries: its
-          # internal validation aborts with EINVAL as soon as it sees a
-          # shebang, without ever calling execve. The nixpkgs snapraid
-          # package wraps bin/snapraid in a bash script (smartmontools
-          # PATH), so we expose the real ELF at a stable path. A symlink
-          # won't do: the daemon opens the target with O_NOFOLLOW.
-          "--with-snapraid=${snapraidElf}/bin/snapraid"
+          "--with-snapraid=${pkgs.snapraid}/bin/snapraid"
         ];
         meta = with lib; {
           description = "SnapRAID daemon & web UI (REST API, job scheduler)";
@@ -204,7 +176,7 @@
         programs.fuse.userAllowOther = true;
 
         environment.systemPackages = with pkgs; [
-          snapraidSmart
+          snapraid
           mergerfs
           mergerfs-tools
           smartmontools
@@ -296,7 +268,7 @@
           description = "SnapRAID sync";
           serviceConfig = {
             Type = "oneshot";
-            ExecStart = "${snapraidSmart}/bin/snapraid -c /etc/snapraid.conf sync";
+            ExecStart = "${pkgs.snapraid}/bin/snapraid -c /etc/snapraid.conf sync";
             Nice = "19";
             IOSchedulingClass = "idle";
           };
