@@ -18,6 +18,9 @@
 
       nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
+      hardware.enableRedistributableFirmware = true;
+      hardware.graphics.enable = true;
+
       # NOTE: the immich database role and ownership are provisioned
       # manually (see project runbook), because the upstream module does
       # not derive them from services.immich.user and ensureDBOwnership
@@ -70,7 +73,8 @@
       services.ntfy.failureNotify = {
         enable = true;
         units = [ "snapraidd" "samba-smbd" "postgresql" "immich-server"
-                  "immich-machine-learning" "redis-immich" "statebackup" ];
+                  "immich-machine-learning" "redis-immich" "statebackup"
+                  "jellyfin" ];
       };
 
       # Dedicated group for reading the ntfy token (0440): members are the
@@ -152,5 +156,12 @@
       };
 
       services.ntfy.stateBackup.enable = true;
+
+      services.jellyfinNas = {
+        enable = true;
+        mediaDirs = ["/mnt/mergerfs/partage/video"];
+        hardwareTranscode = true;
+        stateBackup.enable = true;
+      };
     });
 }

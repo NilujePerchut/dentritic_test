@@ -64,6 +64,13 @@
                     href = "http://192.168.40.43:8097";
                   };
                 }
+                {
+                  Jellyfin = {
+                    href = "http://192.168.40.66:8096";
+                    icon = "jellyfin.png";
+                    description = "Media server (films, séries, animes)";
+                  };
+                }
               ];
             }
             {

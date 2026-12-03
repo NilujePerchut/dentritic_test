@@ -20,7 +20,7 @@
         osdetvConfiguration
         osdetvDiskConfiguration
         core
-	bootloader-uefi
+        bootloader-uefi
         nix-ld
         network
         cli-utils
@@ -33,6 +33,7 @@
         nasCheck
         statebackup
         navidrome
+        jellyfin
       ]);
   };
 }
