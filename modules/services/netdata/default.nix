@@ -116,6 +116,15 @@
           configDir =
             {
               "health_alarm_notify.conf" = healthAlarmNotify;
+              # netdata 2.12.3 logs "CONFIG cannot open user-config directory"
+              # and the health dispatch/notification pipeline stays silent
+              # when health.d/ does not exist (incident 2026-12-04: a real
+              # WARNING was raised but neither notified nor logged). Keep the
+              # directory present even with zero healthRules. A non-.conf
+              # file is ignored by the health engine.
+              "health.d/.keep" = pkgs.writeText "netdata-healthd-keep" ''
+                # placeholder: keeps the health.d user-config directory present
+              '';
             }
             // lib.mapAttrs'
               (name: content:
