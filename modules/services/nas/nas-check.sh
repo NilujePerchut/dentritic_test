@@ -78,15 +78,20 @@ check_netdata() {
     problems+=("netdata does not respond on $NETDATA_URL")
     return
   fi
+  command -v jq >/dev/null || { problems+=("netdata: jq not found in PATH — alarm check degraded"); return; }
   active=$(jq -r \
     '.alarms | to_entries
      | map(select(.value.status == "WARNING" or .value.status == "CRITICAL"))
-     | .[] | "\(.value.status): \(.value.chart)"' \
+     | .[] | "\(.value.status): \(.value.name) @ \(.value.chart)"' \
     <<<"$alarms_json")
   if [ -n "$active" ]; then
     local n_alarms
     n_alarms=$(printf '%s\n' "$active" | wc -l)
-    problems+=("$n_alarms active netdata alarms")
+    # The detail must live INSIDE the problem entry: only `problems`
+    # reaches the digest body (check stdout is journal-only). The
+    # 2026-12-04 digest said "1 active netdata alarms" with no name and
+    # the diagnosis had to be done by hand from the daemon log.
+    problems+=("netdata: $n_alarms active alarm(s): $(printf '%s; ' $active | sed 's/; $//')")
     printf '%s\n' "$active"
   else
     echo "netdata: OK — no active alarms"
