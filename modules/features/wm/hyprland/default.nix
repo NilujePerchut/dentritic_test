@@ -50,152 +50,153 @@
         ];
 
         home-manager.users.${user} = {
-          # Raw hyprlang config: the home-manager hyprland module
-          # generates a Lua config whose API does not match the
-          # hyprland package version (config aborts at the first
-          # exec-once, silently dropping everything declared after
-          # it). A plain hyprland.conf is read natively, keeps the
-          # same line-by-line debuggability as the niri KDL, and
-          # stays free of generator skew. NOTE: a residual
-          # ~/.config/hypr/hyprland.lua would take precedence over
-          # this file and must not exist.
-          xdg.configFile."hypr/hyprland.conf".text = ''
-            input {
-                # AZERTY default, QWERTY as second layout.
-                # Alt+Shift toggles at XKB level; the Noctalia
-                # keyboard_layout widget cycles via hyprland IPC.
-                # Compose on Right Ctrl, as in the previous config.
-                kb_layout = fr,us
-                kb_options = grp:alt_shift_toggle,compose:rctrl
+          # Raw Lua config: since the nixpkgs 26.11 bump, Hyprland only
+          # reads hyprland.lua (the hyprlang .conf format is no longer
+          # parsed, even via --config), and autogenerates a default
+          # hyprland.lua when none exists. Same rationale as before:
+          # a hand-written config keeps the same line-by-line
+          # debuggability as the niri KDL and stays free of generator
+          # skew (the home-manager hyprland module still generates a
+          # config whose API does not match the packaged version).
+          # NOTE: a residual ~/.config/hypr/hyprland.conf is now simply
+          # ignored; the autogeneration warning disappears once this
+          # file exists.
+          xdg.configFile."hypr/hyprland.lua".text = ''
+            -- Input: AZERTY default, QWERTY as second layout.
+            -- Alt+Shift toggles at XKB level; the Noctalia
+            -- keyboard_layout widget cycles via hyprland IPC.
+            -- Compose on Right Ctrl, as in the previous config.
+            hl.config({
+                input = {
+                    kb_layout  = "fr,us",
+                    kb_options = "grp:alt_shift_toggle,compose:rctrl",
 
-                follow_mouse = 1
+                    follow_mouse = 1,
+                    sensitivity  = 0,
 
-                touchpad {
-                    natural_scroll = no
-                }
+                    touchpad = {
+                        natural_scroll = false,
+                    },
+                },
+            })
 
-                sensitivity = 0
-            }
+            -- Look and feel: master layout, gaps, border gradient.
+            hl.config({
+                general = {
+                    gaps_in     = 5,
+                    gaps_out    = 5,
+                    border_size = 2,
 
-            general {
-                gaps_in = 5
-                gaps_out = 20
-                border_size = 2
-                col.active_border = rgba(33ccffee) rgba(00ff99ee) 45deg
-                col.inactive_border = rgba(595959aa)
+                    col = {
+                        active_border   = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
+                        inactive_border = "rgba(595959aa)",
+                    },
 
-                layout = master
-            }
+                    layout = "master",
+                },
 
-            master {
-                # New windows become slaves of the master window
-                new_status = slave
-            }
+                -- New windows become slaves of the master window
+                master = {
+                    new_status = "slave",
+                },
 
-            decoration {
-                rounding = 10
+                decoration = {
+                    rounding = 10,
 
-                blur {
-                    enabled = true
-                    size = 3
-                    passes = 1
-                }
+                    blur = {
+                        enabled = true,
+                        size    = 3,
+                        passes  = 1,
+                    },
 
-                shadow {
-                    enabled = yes
-                    range = 4
-                    render_power = 3
-                    color = rgba(1a1a1aee)
-                }
-            }
+                    shadow = {
+                        enabled      = true,
+                        range         = 4,
+                        render_power = 3,
+                        color        = 0xee1a1a1a,
+                    },
+                },
 
-            animations {
-                enabled = yes
+                animations = {
+                    enabled = true,
+                },
+            })
 
-                bezier = myBezier, 0.05, 0.9, 0.1, 1.05
+            -- Custom bezier + per-leaf animations (same values as the
+            -- old hyprlang config).
+            hl.curve("myBezier", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
 
-                animation = windows, 1, 7, myBezier
-                animation = windowsOut, 1, 7, default, popin 80%
-                animation = border, 1, 10, default
-                animation = borderangle, 1, 8, default
-                animation = fade, 1, 7, default
-                animation = workspaces, 1, 6, default
-            }
+            hl.animation({ leaf = "windows",     enabled = true, speed = 7,  bezier = "myBezier" })
+            hl.animation({ leaf = "windowsOut",  enabled = true, speed = 7,  bezier = "default", style = "popin 80%" })
+            hl.animation({ leaf = "border",      enabled = true, speed = 10, bezier = "default" })
+            hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "default" })
+            hl.animation({ leaf = "fade",        enabled = true, speed = 7,  bezier = "default" })
+            hl.animation({ leaf = "workspaces",  enabled = true, speed = 6,  bezier = "default" })
 
-            # Terminal
-            bind = SUPER, Return, exec, kitty
-            # Launcher
-            bind = SUPER, D, exec, rofi -show drun
-            # Close focused window
-            bind = SUPER, Q, killactive
-            # File manager
-            bind = SUPER, N, exec, nemo
-            # Exit session (back to GDM)
-            bind = SUPER SHIFT, E, exit
-            # Fullscreen
-            bind = SUPER, F, fullscreen, 0
-            # Toggle floating
-            bind = SUPER, V, togglefloating
+            local mainMod = "SUPER"
 
-            # Focus between windows, vim-style (from the previous config)
-            bind = SUPER, h, movefocus, l
-            bind = SUPER, l, movefocus, r
-            bind = SUPER, k, movefocus, u
-            bind = SUPER, j, movefocus, d
+            -- Terminal
+            hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("kitty"))
+            -- Launcher
+            hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))
+            -- Close focused window
+            hl.bind(mainMod .. " + Q", hl.dsp.window.close())
+            -- File manager
+            hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("nemo"))
+            -- Exit session (back to GDM)
+            hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exit())
+            -- Fullscreen
+            hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
+            -- Toggle floating
+            hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 
-            # Switch workspaces with SUPER + AZERTY digit row
-            # (keysyms below the digits 1..0 on a French keyboard)
-            bind = SUPER, ampersand, workspace, 1
-            bind = SUPER, eacute, workspace, 2
-            bind = SUPER, quotedbl, workspace, 3
-            bind = SUPER, apostrophe, workspace, 4
-            bind = SUPER, parenleft, workspace, 5
-            bind = SUPER, minus, workspace, 6
-            bind = SUPER, egrave, workspace, 7
-            bind = SUPER, underscore, workspace, 8
-            bind = SUPER, ccedilla, workspace, 9
-            bind = SUPER, agrave, workspace, 10
+            -- Focus between windows, vim-style (from the previous config)
+            hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "l" }))
+            hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "r" }))
+            hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "u" }))
+            hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "d" }))
 
-            # Move active window to a workspace, same keys + SHIFT
-            bind = SUPER SHIFT, ampersand, movetoworkspace, 1
-            bind = SUPER SHIFT, eacute, movetoworkspace, 2
-            bind = SUPER SHIFT, quotedbl, movetoworkspace, 3
-            bind = SUPER SHIFT, apostrophe, movetoworkspace, 4
-            bind = SUPER SHIFT, parenleft, movetoworkspace, 5
-            bind = SUPER SHIFT, minus, movetoworkspace, 6
-            bind = SUPER SHIFT, egrave, movetoworkspace, 7
-            bind = SUPER SHIFT, underscore, movetoworkspace, 8
-            bind = SUPER SHIFT, ccedilla, movetoworkspace, 9
-            bind = SUPER SHIFT, agrave, movetoworkspace, 10
+            -- Switch workspaces with SUPER + AZERTY digit row
+            -- (keysyms below the digits 1..0 on a French keyboard);
+            -- move the active window with the same keys + SHIFT.
+            local azerty_digits = { "ampersand", "eacute", "quotedbl", "apostrophe",
+                                    "parenleft", "minus", "egrave", "underscore",
+                                    "ccedilla", "agrave" }
+            for i, key in ipairs(azerty_digits) do
+                hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
+                hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+            end
 
-            # Previous/next workspace with SUPER + arrows
-            bind = SUPER, left, workspace, e-1
-            bind = SUPER, right, workspace, e+1
+            -- Previous/next workspace with SUPER + arrows
+            hl.bind(mainMod .. " + left",  hl.dsp.focus({ workspace = "e-1" }))
+            hl.bind(mainMod .. " + right", hl.dsp.focus({ workspace = "e+1" }))
 
-            # Scroll through existing workspaces with SUPER + scroll
-            bind = SUPER, mouse_down, workspace, e+1
-            bind = SUPER, mouse_up, workspace, e-1
+            -- Scroll through existing workspaces with SUPER + scroll
+            hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+            hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
-            # Move/resize windows with SUPER + LMB/RMB and dragging
-            bindm = SUPER, mouse:272, movewindow
-            bindm = SUPER, mouse:273, resizewindow
+            -- Move/resize windows with SUPER + LMB/RMB and dragging
+            hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+            hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-            # Volume
-            binde =, XF86AudioRaiseVolume, exec, wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+
-            binde =, XF86AudioLowerVolume, exec, wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-
-            binde =, XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+            -- Volume (repeating keys, same as the old binde)
+            hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true })
+            hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true })
+            hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),         { repeating = true })
 
-            # Brightness
-            binde =, XF86MonBrightnessUp, exec, brightnessctl set 5%+
-            binde =, XF86MonBrightnessDown, exec, brightnessctl set 5%-
+            -- Brightness
+            hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl set 5%+"), { repeating = true })
+            hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { repeating = true })
 
-            # Session startup (once per Hyprland session)
-            exec-once = /run/current-system/sw/bin/noctalia
-            exec-once = /run/current-system/sw/bin/hyprpolkitagent
-            # Export the session environment to systemd user services
-            # and start the session target
-            exec-once = /run/current-system/sw/bin/dbus-update-activation-environment --systemd DISPLAY HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
-            exec-once = /run/current-system/sw/bin/systemctl --user start hyprland-session.target
+            -- Session startup (once per Hyprland session)
+            hl.on("hyprland.start", function()
+                hl.exec_cmd("/run/current-system/sw/bin/noctalia")
+                hl.exec_cmd("/run/current-system/sw/bin/hyprpolkitagent")
+                -- Export the session environment to systemd user services
+                -- and start the session target
+                hl.exec_cmd("/run/current-system/sw/bin/dbus-update-activation-environment --systemd DISPLAY HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE")
+                hl.exec_cmd("/run/current-system/sw/bin/systemctl --user start hyprland-session.target")
+            end)
           '';
         };
       };

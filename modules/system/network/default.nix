@@ -25,8 +25,7 @@
       gpauth
     ];
 
-    # Start nm-applet in non-GNOME (ie: i3)
-    programs.nm-applet.enable = true;
+    programs.nm-applet.enable = lib.mkDefault false;
 
     services.unbound.enable = true;
     systemd.services.NetworkManager-wait-online.enable = false;
