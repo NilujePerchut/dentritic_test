@@ -31,16 +31,19 @@
           description = "goPodder podcast sync server";
           after = ["network.target"];
           wantedBy = ["multi-user.target"];
+          # systemd 262: StartLimit* belong to [Unit], not [Service]
+          # ("Unknown key, ignoring" otherwise). Plain keys in unitConfig:
+          # the generic module pre-defines startLimit* at the unit level,
+          # not inside unitConfig, so no mkForce needed here.
+          unitConfig = {
+            StartLimitIntervalSec = 300;
+            StartLimitBurst = 3;
+          };
           serviceConfig = {
             ExecStart = "${gopodder}/bin/gopodder serve --listen-address 0.0.0.0:${toString cfg.port} --db-path /var/lib/gopodder/gopodder.db";
             DynamicUser = true;
             StateDirectory = "gopodder";
             Restart = "on-failure";
-            # Crash-loop guards: StartLimit* are pre-defined by the generic
-            # NixOS module — mkForce is mandatory or the value is silently
-            # overridden (convention from the 20-21/11 hardening).
-            StartLimitIntervalSec = lib.mkForce 300;
-            StartLimitBurst = lib.mkForce 3;
             NoNewPrivileges = true;
             PrivateTmp = true;
             ProtectSystem = "strict";
