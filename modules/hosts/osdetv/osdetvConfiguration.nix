@@ -127,7 +127,7 @@
         # !net_drops — INTERIM, décision 03/11/2026 :
         # RX drops constants 0,5/s = broadcasts Realtek 0x8899 (MAC 54:07:7d:20:b3:3b,
         # likely player Freebox), 22% du trafic RX.
-        settings.health."enabled alarms" = "!used_swap !net_drops *";
+        settings.health."enabled alarms" = "!used_swap !net_drops !inbound_packets_dropped_ratio !outbound_packets_dropped_ratio *";
       };
 
       services.nasCheck = {
