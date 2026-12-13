@@ -42,5 +42,8 @@
     security.polkit.enable = true;
 
     services.hardware.bolt.enable = true;
+
+    # Enable appimage support
+    programs.appimage.enable = true;
   });
 }
