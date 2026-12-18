@@ -14,5 +14,6 @@
     virtualisation.virtualbox.guest.enable = true;
 
     environment.sessionVariables.TERMINAL = "st";
+    programs.nm-applet.enable = true;
   };
 }
